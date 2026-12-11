@@ -1,0 +1,92 @@
+from pokerkit import *
+import random
+from observation import Observation
+from bots import CallBot, RaiseBot, RandomBot, FoldBot
+
+PLAYER_COUNT = 8
+game = NoLimitTexasHoldem(
+    (
+        Automation.ANTE_POSTING,
+        Automation.BET_COLLECTION,
+        Automation.BLIND_OR_STRADDLE_POSTING,
+        Automation.HOLE_CARDS_SHOWING_OR_MUCKING,
+        Automation.HAND_KILLING,
+        Automation.CHIPS_PUSHING,
+        Automation.CHIPS_PULLING,
+    ),
+    True,     # ante trimming (doesn't matter here)
+    0,        # ante
+    (1, 2),   # small blind, big blind
+    2,        # minimum bet
+)
+state = game((200,) * PLAYER_COUNT, PLAYER_COUNT)
+state.stacks
+state.bets
+state.actor_index
+
+def apply_action(state, action):
+    kind = action[0]
+    if kind == "raise" and state.can_complete_bet_or_raise_to():
+        lo = state.min_completion_betting_or_raising_to_amount
+        hi = state.max_completion_betting_or_raising_to_amount
+        if lo <= action[1] <= hi:
+            amount = int(action[1])
+        elif action[1] < lo:
+            amount = lo
+        else:   
+            amount = hi
+        state.complete_bet_or_raise_to(amount)
+        
+    elif kind == "fold" and state.checking_or_calling_amount > 0:
+        state.fold()
+    else:
+        state.check_or_call()
+
+def play_hand(bots,seed=67):
+    state = game((200,) * PLAYER_COUNT, PLAYER_COUNT)
+    state.stacks
+    state.bets
+    state.actor_index
+    deck =list(Deck.STANDARD)
+    random.Random(seed).shuffle(deck)
+    cards = iter(deck)
+    for i in range(PLAYER_COUNT):
+        card_1 = next(cards)
+        card_2 = next(cards)
+        state.deal_hole([card_1, card_2])
+
+    while state.status:
+        if state.can_burn_card():
+            state.burn_card(next(cards))
+            continue
+        if state.can_deal_board():
+            if len(state.board_cards) == 0:
+                flop = [next(cards), next(cards), next(cards)]
+                state.deal_board(flop)
+            else:
+                state.deal_board(next(cards))
+                
+        
+
+        else:
+            seat = state.actor_index
+            obs = Observation(state, seat)
+            action = bots[seat].act(obs)
+            apply_action(state, action)
+    return state.payoffs
+player_total = [0] * PLAYER_COUNT
+
+bots = [CallBot(), RaiseBot(), RandomBot(), FoldBot()] * 2
+
+totals = {}
+for seed in range(100):
+    bots = bots[1:] + bots[:1]
+
+    payoffs = play_hand(bots, seed)
+    for seat in range(PLAYER_COUNT):
+        name = bots[seat].name
+        totals[name] = totals.get(name, 0) + payoffs[seat]
+
+for name, total in totals.items():
+    print(name, total)
+print("sum:", sum(totals.values()))
