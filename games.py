@@ -1,7 +1,7 @@
 from pokerkit import *
 import random
 from observation import Observation
-from bots import CallBot, RaiseBot, RandomBot, FoldBot
+from baseline_bots import CallBot, RaiseBot, RandomBot, FoldBot, EquityBot, TightAggressiveBot
 
 PLAYER_COUNT = 8
 game = NoLimitTexasHoldem(
@@ -76,7 +76,8 @@ def play_hand(bots,seed=67):
     return state.payoffs
 player_total = [0] * PLAYER_COUNT
 
-bots = [CallBot(), RaiseBot(), RandomBot(), FoldBot()] * 2
+bots = [CallBot(), RaiseBot(), RandomBot(), FoldBot(),
+        EquityBot(), TightAggressiveBot(), EquityBot(), TightAggressiveBot()]
 
 totals = {}
 for seed in range(100):

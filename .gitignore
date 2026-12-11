@@ -1,5 +1,12 @@
+# Python environment and caches
 .venv/
-libequity.*
 __pycache__/
 *.pyc
+
+# compiled C library (rebuilt automatically from equity.c)
+libequity.*
+
+# editor / OS junk
 .DS_Store
+.vscode/
+.github/modernize/

@@ -1,0 +1,23 @@
+version = 1
+revision = 3
+requires-python = ">=3.13"
+
+[[package]]
+name = "pokerbot"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "pokerkit" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pokerkit", specifier = ">=0.7.8" }]
+
+[[package]]
+name = "pokerkit"
+version = "0.7.8"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/bf/d8/5999e48975c08d52b8164055f31005633f85d00030388925e09cfd59159e/pokerkit-0.7.8.tar.gz", hash = "sha256:1efa02cdf67d2c7c0d89bf7931ef8a8884e3cd4c5ec90d9c5657a47fd72f3659", size = 111288, upload-time = "2026-11-20T13:15:48.625Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f2/0b/2dee0450dd4bcd373d049ec5abb169b5f5840262b5a81aa373125558a13d/pokerkit-0.7.8-py3-none-any.whl", hash = "sha256:e95fbe6b4aac97ac90511e622be6040fd26bbee082b29d64c633834bac1a1779", size = 115745, upload-time = "2026-11-20T13:15:47.196Z" },
+]

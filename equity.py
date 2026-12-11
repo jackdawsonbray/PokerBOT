@@ -105,6 +105,17 @@ def _preflop_canonical(hole: tuple[int, int]) -> tuple[int, int]:
         return (r1 * 4 + 0, r2 * 4 + 0)   # suited: both clubs
     return (r1 * 4 + 0, r2 * 4 + 1)       # offsuit: clubs + diamonds
 
+_PREFLOP = None   # filled in by load_preflop_table() at the bottom of this file
+
+
+def load_preflop_table():
+    """Load the preflop table for lookups"""
+    global _PREFLOP
+    from preflop import load
+    _PREFLOP = load()
+
+
+load_preflop_table()
 
 def equity(hole_cards, board_cards, n_players: int, samples: int = DEFAULT_SAMPLES) -> float:
     """Probability of winning at showdown vs (n_players - 1) random hands. Ties are split.
@@ -120,7 +131,10 @@ def equity(hole_cards, board_cards, n_players: int, samples: int = DEFAULT_SAMPL
     if len(hole) != 2 or len(board) not in (0, 3, 4, 5):
         raise ValueError(f"need 2 hole cards and 0/3/4/5 board cards, got {len(hole)} and {len(board)}")
     if not board:
-        hole = _preflop_canonical(hole)
+        if _PREFLOP is not None:
+            from preflop import hand_class
+            return _PREFLOP[hand_class(*hole)][n_players - 2]
+        hole = _preflop_canonical(hole)   # no table yet: simulate as before
     return _equity_ints(hole, board, n_players, samples)
 
 
@@ -132,6 +146,7 @@ def evaluate(cards7) -> int:
 
 def cache_info():
     return _equity_ints.cache_info()
+
 
 
 if __name__ == "__main__":
