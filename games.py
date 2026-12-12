@@ -74,20 +74,24 @@ def play_hand(bots,seed=67):
             action = bots[seat].act(obs)
             apply_action(state, action)
     return state.payoffs
-player_total = [0] * PLAYER_COUNT
 
-bots = [CallBot(), RaiseBot(), RandomBot(), FoldBot(),
-        EquityBot(), TightAggressiveBot(), EquityBot(), TightAggressiveBot()]
+if __name__ == "__main__":
+        
+    player_total = [0] * PLAYER_COUNT
 
-totals = {}
-for seed in range(100):
-    bots = bots[1:] + bots[:1]
+    bots = [CallBot(), RaiseBot(), RandomBot(), FoldBot(),
+            EquityBot(), TightAggressiveBot(), EquityBot(), TightAggressiveBot()]
 
-    payoffs = play_hand(bots, seed)
-    for seat in range(PLAYER_COUNT):
-        name = bots[seat].name
-        totals[name] = totals.get(name, 0) + payoffs[seat]
+    totals = {}
+    for seed, bot in enumerate(bots):
+        if hasattr(bot, "new_hand"):
+            bot.new_hand(seed * 100 + seat)
 
-for name, total in totals.items():
-    print(name, total)
-print("sum:", sum(totals.values()))
+        payoffs = play_hand(bots, seed)
+        for seat in range(PLAYER_COUNT):
+            name = bots[seat].name
+            totals[name] = totals.get(name, 0) + payoffs[seat]
+
+    for name, total in totals.items():
+        print(name, total)
+    print("sum:", sum(totals.values()))
