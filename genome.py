@@ -5,6 +5,8 @@ import itertools
 import math
 import random
 
+from baseline_bots import Bot
+
 MAX_DEPTH = 4                 # most splits from root to any leaf
 
 # q(e) and mu(e) are continuous curves pinned at these points (knots);
@@ -198,7 +200,7 @@ def replace(root, parent, side, new):
 _ids = itertools.count()
 
 
-class EvolvedBot:
+class EvolvedBot(Bot):
     def __init__(self, tree, name=None):
         self.tree = tree
         self.name = name or f"evo_{next(_ids)}"

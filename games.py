@@ -19,10 +19,6 @@ game = NoLimitTexasHoldem(
     (1, 2),   # small blind, big blind
     2,        # minimum bet
 )
-state = game((200,) * PLAYER_COUNT, PLAYER_COUNT)
-state.stacks
-state.bets
-state.actor_index
 
 def apply_action(state, action):
     kind = action[0]
@@ -43,10 +39,12 @@ def apply_action(state, action):
         state.check_or_call()
 
 def play_hand(bots,seed=67):
+    # reseed every bot from (deck, seat): any bot in this seat with this deck
+    # draws the same random numbers, so its own coin flips don't add luck
+    for seat, bot in enumerate(bots):
+        bot.new_hand(seed * PLAYER_COUNT + seat)
+
     state = game((200,) * PLAYER_COUNT, PLAYER_COUNT)
-    state.stacks
-    state.bets
-    state.actor_index
     deck =list(Deck.STANDARD)
     random.Random(seed).shuffle(deck)
     cards = iter(deck)
@@ -76,22 +74,18 @@ def play_hand(bots,seed=67):
     return state.payoffs
 
 if __name__ == "__main__":
-        
-    player_total = [0] * PLAYER_COUNT
-
     bots = [CallBot(), RaiseBot(), RandomBot(), FoldBot(),
             EquityBot(), TightAggressiveBot(), EquityBot(), TightAggressiveBot()]
 
+    # duplicate dealing: every deck played from all 8 seats (25 x 8 = 200 hands)
     totals = {}
-    for seed, bot in enumerate(bots):
-        if hasattr(bot, "new_hand"):
-            bot.new_hand(seed * 100 + seat)
+    for deck in range(25):
+        for rotation in range(PLAYER_COUNT):
+            seated = bots[rotation:] + bots[:rotation]
+            payoffs = play_hand(seated, deck)
+            for bot, chips in zip(seated, payoffs):
+                totals[bot.name] = totals.get(bot.name, 0) + chips
 
-        payoffs = play_hand(bots, seed)
-        for seat in range(PLAYER_COUNT):
-            name = bots[seat].name
-            totals[name] = totals.get(name, 0) + payoffs[seat]
-
-    for name, total in totals.items():
-        print(name, total)
+    for name, total in sorted(totals.items(), key=lambda kv: -kv[1]):
+        print(f"{name:18s} {total:+6d}")
     print("sum:", sum(totals.values()))

@@ -1,39 +1,49 @@
 import random
 class Bot:
-    def __init__(self, name, obs):
-        
-        self.name = name
+    """What every bot has. Subclasses set `name` and write `act`."""
+    name = "bot"
+
+    def new_hand(self, seed):
+        """Called by play_hand at the start of every hand. Bots that use
+        randomness reseed here so the same spot draws the same numbers;
+        the rest ignore it."""
+        pass
 
     def act(self, obs):
-        raise NotImplementedError   
+        raise NotImplementedError
 
 
-class CallBot:
+class CallBot(Bot):
     name = "Callways"
     def act(self, obs):
         return ("call",)
 
-class FoldBot:
+class FoldBot(Bot):
     name = "always_fold"
     def act(self, obs):
         return("fold",)
 
-class RandomBot:
+class RandomBot(Bot):
     name = "random_bot"
+    def __init__(self):
+        self.rng = random.Random(0)
+    def new_hand(self, seed):
+        self.rng.seed(seed)
     def act(self, obs):
-        r = random.random()
+        r = self.rng.random()
         if r < .33:
             return("raise", 50)
         elif .33 <= r < .66:
             return ("call",)
         else:
             return ("fold",)
-class RaiseBot:
+
+class RaiseBot(Bot):
     name = "raise_bot"
     def act(self, obs):
         return("raise", obs.min_raise_to)
 
-class EquityBot:
+class EquityBot(Bot):
     """Pure equity bot: plays only off its win chance.
 
     Better than its fair share (1 / players)?  Bet, sized in proportion to equity.
@@ -50,7 +60,7 @@ class EquityBot:
         return ("fold",)
 
 
-class TightAggressiveBot:
+class TightAggressiveBot(Bot):
     """Tight-aggressive (TAG): plays few hands, but plays them hard.
 
     Strong (2x fair share): raise the size of the pot.
