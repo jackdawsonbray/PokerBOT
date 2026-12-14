@@ -9,7 +9,7 @@ from baseline_bots import Bot
 
 MAX_DEPTH = 4                 # most splits from root to any leaf
 
-# q(e) and mu(e) are continuous curves pinned at these points (knots);
+# c(e), q(e) and mu(e) are continuous curves pinned at these points (knots);
 # between knots the curve is a straight line, so there are no jumps
 N_KNOTS = 10
 KNOTS = [i * 3.0 / (N_KNOTS - 1) for i in range(N_KNOTS)]
@@ -50,7 +50,8 @@ def curve(values, x):
 
 class Leaf:
     def __init__(self, c, q, mu, sigma):
-        self.c = c            # call ceiling: call any bet up to c * pot
+        self.c = c            # call-ceiling curve: call any bet up to c(e) * pot, value at each knot
+                              # (pot includes the bet we face, so c = 0 always folds, c >= 1 never folds)
         self.q = q            # bet-probability curve: value at each knot
         self.mu = mu          # bet-size curve (in pots): value at each knot
         self.sigma = sigma    # how much bet sizes vary around mu
@@ -58,7 +59,7 @@ class Leaf:
     @classmethod
     def random(cls, rng):
         return cls(
-            c=rng.uniform(0, 1.5),
+            c=[rng.random() for _ in range(N_KNOTS)],
             q=[rng.random() for _ in range(N_KNOTS)],
             mu=[rng.uniform(0, 1.5) for _ in range(N_KNOTS)],
             sigma=rng.uniform(0.05, 0.5),
@@ -81,13 +82,13 @@ class Leaf:
         if obs.to_call == 0:
             return ("call",)
         # bet is under the call ceiling then just call
-        if obs.to_call <= self.c * obs.pot:
+        if obs.to_call <= curve(self.c, obs.rel_equity) * obs.pot:
             return ("call",)
         # 4. otherwise fold
         return ("fold",)
 
     def mutate(self, rng, s):
-        self.c = max(0.0, self.c + rng.gauss(0, s))
+        self.c = [min(1.0, max(0.0, x + rng.gauss(0, s))) for x in self.c]
         self.q = [min(1.0, max(0.0, x + rng.gauss(0, s))) for x in self.q]
         self.mu = [max(0.0, x + rng.gauss(0, s)) for x in self.mu]
         self.sigma *= math.exp(rng.gauss(0, s))        # same as adding noise to log(sigma)

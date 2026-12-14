@@ -15,6 +15,8 @@ GENERATIONS = 25
 SEATINGS = 5            # how many times the tables are reshuffled each generation
 DECKS = 25              # each deck is played 8 times, once from every seat
 KEEP_BEST = 4           # the best bots survive unchanged
+TOP_FRACTION = 0.25     # the top group is the best 25% of bots
+TOP_SHARE = 0.7         # 70% of parents come from the top group, 30% from everyone else
 SEED = 1
 TEST_EVERY = 5          # give the report card every 5 generations
 TEST_DECKS = 100        # 100 decks x 8 seats = 800 test hands
@@ -40,15 +42,22 @@ def play_generation(population, generation, rng):
     return chips
 
 
+def pick_parent(ranked, rng):
+    """Usually pick a top bot, but sometimes a lower-ranked one to keep styles diverse."""
+    cutoff = int(len(ranked) * TOP_FRACTION)
+    if rng.random() < TOP_SHARE:
+        return rng.choice(ranked[:cutoff])
+    return rng.choice(ranked[cutoff:])
+
+
 def next_generation(population, chips, rng):
-    """Keep the best bots, and fill the rest with children of the top half."""
+    """Keep the best bots, and fill the rest with children of parents drawn by rank."""
     ranked = sorted(population, key=lambda bot: chips[bot.name], reverse=True)
-    parents = ranked[:len(ranked) // 2]
 
     new_population = ranked[:KEEP_BEST]
     while len(new_population) < len(population):
-        mom = rng.choice(parents)
-        dad = rng.choice(parents)
+        mom = pick_parent(ranked, rng)
+        dad = pick_parent(ranked, rng)
         child = crossover(mom.tree, dad.tree, rng)    # mix the parents' trees
         child = mutate(child, rng)                    # plus small random tweaks
         new_population.append(EvolvedBot(child))
@@ -88,8 +97,10 @@ if __name__ == "__main__":
         if generation % TEST_EVERY == 0 or generation == GENERATIONS - 1:
             score = report_card(population, chips)
             print(f"    report card: our best 3 win {score:+.0f} mbb per hand against the fixed bots")
-        population = next_generation(population, chips, rng)
+        if generation < GENERATIONS - 1:              # don't breed after the last round
+            population = next_generation(population, chips, rng)
 
-    # save the final bots so we can study them afterwards
+    # save the final bots, best first, so we can study them afterwards
+    population.sort(key=lambda bot: chips[bot.name], reverse=True)
     with open("final_population.pkl", "wb") as f:
         pickle.dump(population, f)

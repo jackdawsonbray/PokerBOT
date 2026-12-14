@@ -1,0 +1,17 @@
+test,bot,opponent,mbb_per_hand,margin_95
+leaderboard,Our best 3,mixed table,2035,11146
+leaderboard,Random,mixed table,-11300,14035
+leaderboard,Always call,mixed table,-1894,23607
+leaderboard,Always raise,mixed table,-7581,21440
+leaderboard,Tight-aggressive,mixed table,-2712,3259
+leaderboard,Equity,mixed table,17381,18189
+matchup,generation 0 champion,7 x Random,21362,27842
+matchup,generation 0 champion,7 x Always call,4550,17144
+matchup,generation 0 champion,7 x Always raise,8750,16354
+matchup,generation 0 champion,7 x Tight-aggressive,-2269,5198
+matchup,generation 0 champion,7 x Equity,-16406,14939
+matchup,generation 3 champion,7 x Random,14625,30582
+matchup,generation 3 champion,7 x Always call,4900,21773
+matchup,generation 3 champion,7 x Always raise,11238,16094
+matchup,generation 3 champion,7 x Tight-aggressive,-2019,3025
+matchup,generation 3 champion,7 x Equity,-22756,15225
