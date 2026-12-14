@@ -17,15 +17,20 @@ DECKS = 25              # each deck is played 8 times, once from every seat
 KEEP_BEST = 4           # the best bots survive unchanged
 TOP_FRACTION = 0.25     # the top group is the best 25% of bots
 TOP_SHARE = 0.7         # 70% of parents come from the top group, 30% from everyone else
+HALL_OF_FAME = False    # True: past champions come back to play during evolution
 SEED = 1
 TEST_EVERY = 5          # give the report card every 5 generations
 TEST_DECKS = 100        # 100 decks x 8 seats = 800 test hands
 BIG_BLIND = 2
 
 
-def play_generation(population, generation, rng):
-    """Seat the bots at tables of 8, play, and return each bot's total chips."""
+def play_generation(population, generation, rng, hall=()):
+    """Seat the bots at tables of 8, play, and return each bot's total chips.
+
+    hall is the hall of fame: a list of past champions. If it isn't empty, one of them
+    takes a seat at every table, so bots can't forget how to beat old strategies."""
     chips = {bot.name: 0 for bot in population}
+    seatings_played = {bot.name: 0 for bot in population}
     # new decks every generation: gen 0 plays decks 0-24, gen 1 plays 25-49, ...
     decks = range(generation * DECKS, (generation + 1) * DECKS)
 
@@ -33,13 +38,32 @@ def play_generation(population, generation, rng):
         rng.shuffle(population)                       # new tables each time
         for start in range(0, len(population), 8):
             table = population[start:start + 8]
+            if hall:
+                # the tables were just shuffled, so a random bot gives up its seat
+                table[-1] = EvolvedBot(rng.choice(hall).tree, name="past champion")
+            for bot in table:
+                if bot.name in seatings_played:
+                    seatings_played[bot.name] += 1
             for deck in decks:
                 for rotation in range(8):             # same cards, everyone moves one seat
                     seated = table[rotation:] + table[:rotation]
                     payoffs = play_hand(seated, deck)
                     for bot, won in zip(seated, payoffs):
-                        chips[bot.name] += won
+                        if bot.name in chips:         # a past champion's chips don't count
+                            chips[bot.name] += won
+
+    if hall:
+        # bots that sat out played fewer hands, so scale everyone to the same number
+        chips = {name: round(won * SEATINGS / max(1, seatings_played[name]))
+                 for name, won in chips.items()}
     return chips
+
+
+def add_to_hall(hall, population, chips):
+    """The generation's best bot joins the hall of fame, once."""
+    best = max(population, key=lambda bot: chips[bot.name])
+    if best.name not in [bot.name for bot in hall]:
+        hall.append(best)
 
 
 def pick_parent(ranked, rng):
@@ -90,8 +114,11 @@ if __name__ == "__main__":
     population = [EvolvedBot(seed_tree(rng)) for _ in range(POPULATION_SIZE // 2)]
     population += [EvolvedBot(random_tree(rng)) for _ in range(POPULATION_SIZE // 2)]
 
+    hall = []
     for generation in range(GENERATIONS):
-        chips = play_generation(population, generation, rng)
+        chips = play_generation(population, generation, rng, hall)
+        if HALL_OF_FAME:
+            add_to_hall(hall, population, chips)
         best = max(population, key=lambda bot: chips[bot.name])
         print(f"generation {generation}: best is {best.name} with {chips[best.name]} chips")
         if generation % TEST_EVERY == 0 or generation == GENERATIONS - 1:
