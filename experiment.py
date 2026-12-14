@@ -9,8 +9,7 @@ With vs without: uv run experiment.py --compare experiments/run_*
 Everything goes in experiments/run_<date>_<time>/. Data is saved after every
 generation, and Ctrl+C stops early but still draws the charts.
 
-AI helped with formatting and syntax, but the illustrations and implenentations of 
-key topics are ours
+AI helped with formatting and syntax and a ton of monotonous non-related fcts
 """
 
 import argparse
@@ -812,7 +811,7 @@ def draw_everything(data, folder):
 
 
 # ---------------------------------------------------------------------------
-# Hall of fame experiment (RQ4): runs with it against runs without it
+# Hall of fame experiment (RQ4): runs with it against runs without it (AI help here)
 # ---------------------------------------------------------------------------
 
 GROUPS = {False: ("Without hall of fame", ORANGE), True: ("With hall of fame", BLUE)}
