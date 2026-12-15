@@ -76,3 +76,21 @@ Each run of `experiment.py` saves to `experiments/run_<date>_<time>_seed<N>/` (w
 `experiments/hall_of_fame_comparison/` holds the output of `--compare`.
 
 Results are in **milli-big-blinds per hand** (mbb/hand): thousandths of a big blind won per hand played. +1000 mbb/hand means winning one big blind (2 chips) per hand on average.
+
+## Findings so far
+
+From the six full runs on Dec 14: seeds 1–3, each with and without the hall of fame (80 bots, 25 generations, 5 seatings). Numbers are mbb/hand with a 95% margin of error. A result only counts if the margin doesn't cross 0.
+
+**Evolution makes real progress (RQ1).** Without the hall of fame, the latest champion beats the earlier champions in all three seeds: +2,702 ± 2,026, +2,020 ± 1,430 and +2,526 ± 2,129.
+
+**The best bots don't clearly beat the fixed bots yet (RQ1).** At one table with the 5 fixed bots, our best 3 scored −223 ± 4,275, +1,933 ± 3,517 and +2,316 ± 3,988. Every margin includes 0. The equity bot wins the most chips at that table in every run (+8,412 to +15,005).
+
+**They learned to beat simple bots, not the equity bot.** Alone against 7 always-call bots, the generation-24 champions win +13,612, +11,307 and +11,006, all clearly above 0 (generation 0: −2,150, +10,084, −11,961). Against 7 equity bots they still lose: −5,838 ± 4,527, −133 ± 3,482 and −10,180 ± 4,264.
+
+**Bluffing grows but doesn't pay (RQ2).** Here a bluff is a bet or raise after the flop with less than half an average hand. Bluffs roughly double between generation 0 and 24 (307 → 669, 312 → 753, 323 → 997), but only 3–5% of them make everyone fold, and hands with a bluff lose 34–46 big blinds on average.
+
+**The hall of fame didn't help (RQ4, E3).** With it, the latest-vs-earlier champion results drop to +895 ± 2,054, −1,587 ± 2,124 and +487 ± 1,601, none of them clear. Bots evolved with the hall of fame, played against bots evolved without it, score −1,013 ± 1,428, −2,819 ± 1,516 and −39 ± 1,232: the hall-of-fame side never wins, and loses clearly in seed 2.
+
+The betting curves and bet-size spread (RQ3) are in charts 10 and 11 of each run folder.
+
+**Not run yet:** E2 (style niching, not built), E4 (no duplicate dealing), E5 (selection pressure), E6 (fixed bet sizes) and the exploitability probe.
