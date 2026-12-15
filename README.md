@@ -21,7 +21,7 @@ The first time anything imports `equity.py`, it compiles `equity.c` into `libequ
 | Command | What it does | Time |
 |---|---|---|
 | `uv run games.py` | The fixed bots play 200 hands against each other and print each bot's net chips | ~1 s |
-| `uv run equity.py` | Prints the win chance for a few example hands | instant |
+| `uv run equity.py` | Prints the win chance for a few example hands, then checks the engine: hand rankings, 2,000 random hands against PokerKit's evaluator, and known equity facts | ~1 s |
 | `uv run genome.py` | Plays 8 random evolved bots against each other and checks that breeding always makes valid trees | seconds |
 | `uv run evolve.py` | The evolution alone, printed to the terminal; saves `final_population.pkl` | long |
 | `uv run experiment.py --quick` | A tiny evolution (16 bots, 4 generations) to check that everything works | ~1 min |
@@ -29,7 +29,6 @@ The first time anything imports `equity.py`, it compiles `equity.c` into `libequ
 | `uv run experiment.py --hall` | The full experiment with a hall of fame: past champions keep playing during evolution | long |
 | `uv run experiment.py --replot experiments/run_...` | Redraws the charts for an earlier run without replaying it | quick |
 | `uv run experiment.py --compare experiments/run_*` | Compares the runs with and without `--hall` | minutes |
-| `uv run python -m unittest` | Runs the tests | seconds |
 
 `experiment.py` also takes `--population` (a multiple of 8), `--generations`, `--seatings` and `--seed`. The defaults are in `evolve.py`: 80 bots, 25 generations, 5 seatings, seed 1. Ctrl+C stops a run early and still draws the charts for the generations it finished.
 
@@ -60,7 +59,6 @@ The observation holds the bot's cards, the board, the pot, the amount to call, p
 | `genome.py` | The evolved bot: decision-tree splits, leaf betting curves, mutation and crossover |
 | `evolve.py` | The evolution loop and its settings |
 | `experiment.py` | Runs `evolve.py`, measures the population, and draws the charts |
-| `tests/` | Unit tests |
 | `experiments/` | Saved results, one folder per run |
 
 ## Results
