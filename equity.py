@@ -148,6 +148,59 @@ def cache_info():
     return _equity_ints.cache_info()
 
 
+def self_check(hands: int = 2000) -> list[str]:
+    """Check the engine against PokerKit and a few known facts. Returns what failed (empty = all good)."""
+    import random
+    from pokerkit import StandardHighHand
+
+    failures = []
+
+    # every hand category should beat the one below it
+    ladder = [
+        "Ac Kc Qc Jc Tc 2d 3h",   # royal flush
+        "9s 8s 7s 6s 5s 2d 3h",   # straight flush
+        "Qd Qh Qs Qc 7d 2s 3h",   # four of a kind
+        "Jd Jh Js 4c 4d 2s 8h",   # full house
+        "Ah 9h 7h 4h 2h Kd Qs",   # flush
+        "9d 8h 7s 6c 5d 2s Kh",   # straight
+        "Ad 2h 3s 4c 5d Ks 9h",   # ace-low straight
+        "7d 7h 7s Ac Kd 2s 4h",   # three of a kind
+        "Kd Kh 8s 8c Ad 2s 4h",   # two pair
+        "Ad Ah Ks 7c 5d 3s 2h",   # one pair, king kicker
+        "Ad Ah Qs 7c 5d 3s 2h",   # one pair, queen kicker
+        "Ad Kh 9s 7c 5d 3s 2h",   # high card
+    ]
+    for better, worse in zip(ladder, ladder[1:]):
+        if evaluate(better.split()) <= evaluate(worse.split()):
+            failures.append(f"{better} should beat {worse}")
+
+    # our evaluator should pick the same winner as PokerKit's
+    rng = random.Random(1)
+    disagree = 0
+    for _ in range(hands):
+        deal = [int_to_card(c) for c in rng.sample(range(52), 9)]
+        a, b = deal[:7], deal[2:]                     # two hands sharing 5 cards
+        ours = (evaluate(a) > evaluate(b)) - (evaluate(a) < evaluate(b))
+        ha, hb = StandardHighHand.from_game("".join(a)), StandardHighHand.from_game("".join(b))
+        if ours != (ha > hb) - (ha < hb):
+            disagree += 1
+    if disagree:
+        failures.append(f"disagrees with PokerKit on {disagree} of {hands} hands")
+
+    # known equity facts
+    if abs(equity(["Ac", "Ad"], [], 2) - 0.85) > 0.02:
+        failures.append("pocket aces heads-up should win about 85%")
+    aces = [equity(["Ac", "Ad"], [], n) for n in range(2, 9)]
+    if aces != sorted(aces, reverse=True):
+        failures.append("equity should drop as players are added")
+    if equity(["Ac", "Kc"], ["Qc", "Jc", "Tc", "2d", "3h"], 8) != 1.0:
+        failures.append("a royal flush should always win")
+    royal_board = ["As", "Ks", "Qs", "Js", "Ts"]       # everyone plays the board: a tie
+    if abs(equity(["2c", "3d"], royal_board, 4) - 0.25) > 1e-9:
+        failures.append("a 4-way tie should count as 1/4 of a win")
+
+    return failures
+
 
 if __name__ == "__main__":
     import time
@@ -165,3 +218,11 @@ if __name__ == "__main__":
         ms = (time.perf_counter() - t) * 1000
         print(f"{' '.join(hole):6s} | {' '.join(board) or '(preflop)':10s} | {n} players -> "
               f"{e:.3f}   ({ms:.2f} ms)")
+
+    print("\nchecking the engine...")
+    failures = self_check()
+    for failure in failures:
+        print("  FAILED:", failure)
+    if failures:
+        sys.exit(1)
+    print("  all checks passed: hand rankings, 2000 random hands vs PokerKit, equity facts")
